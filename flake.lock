@@ -960,11 +960,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1795841342,
-        "narHash": "sha256-zlLphV24aI4IowuiXyvx8ezl8mearWsmnGmj/9TQTDI=",
+        "lastModified": 1796020178,
+        "narHash": "sha256-y5xG35UAmChBZwUyH7Ddum4QBti4UHof9IFNMCvIikg=",
         "owner": "stdcout1",
         "repo": "tarkeebtool",
-        "rev": "078affe0d8e8b003b897fabb918840bc79a67ff0",
+        "rev": "b6845f85cabf24181c50ad3f769791148c6a8049",
         "type": "github"
       },
       "original": {
