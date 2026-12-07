@@ -1,6 +1,6 @@
 { config, pkgs, inputs, ... }:
 
-# Open Design (github:stdcout1/open-design, nix/ there): the daemon serves the web UI and /api on
+# Open Design (github:nexu-io/open-design, packaged in pkgs/open-design): the daemon serves the web UI and /api on
 # localhost; nginx terminates TLS and puts HTTP basic auth in front of everything, because the
 # daemon runs Claude Code agents that execute commands on this box.
 #
@@ -12,10 +12,12 @@ let
   port = 7456; # localhost only; not in the firewall
 in
 {
-  imports = [ inputs.open-design.nixosModules.default ];
+  imports = [ ../pkgs/open-design/module.nix ];
 
   services.open-design = {
     enable = true;
+    package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.open-design;
+    agentPackages = [ inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.claude-code ];
     inherit port;
     publicOrigin = "https://${domain}";
     environmentFile = "/var/lib/secrets/open-design.env";

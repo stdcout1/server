@@ -1,0 +1,113 @@
+# Keeps Open Design (design.nasirk.ca) on upstream github:nexu-io/open-design.
+#
+# Every Sunday: bump the `open-design-src` and `nixpkgs-od` inputs, recompute the pnpm deps hash
+# (pkgs/open-design/pnpm-deps.hash), build the package to prove it still works, and open (or
+# update) a PR. Nothing deploys until you merge it; merging pushes to master, which runs main.yml.
+#
+# Uses the built-in GITHUB_TOKEN. Needs Settings → Actions → General → "Allow GitHub Actions to
+# create and approve pull requests". (Or set a DEPLOY_PAT secret, which is preferred when present.)
+name: "Update Open Design"
+
+on:
+  schedule:
+    - cron: "0 9 * * 0" # Sundays 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: open-design-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: open-design-update
+      HASH_FILE: pkgs/open-design/pnpm-deps.hash
+      FAKE_HASH: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      GH_TOKEN: ${{ secrets.DEPLOY_PAT || github.token }}
+    steps:
+    # The build needs ~10 GB of scratch space; the runner image ships ~14 GB free at best.
+    - name: Free disk space
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h /
+
+    - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.DEPLOY_PAT || github.token }}
+
+    - uses: cachix/install-nix-action@v31
+
+    - name: Bump the inputs
+      id: bump
+      run: |
+        old=$(jq -r '.nodes["open-design-src"].locked.rev' flake.lock)
+        nix flake update open-design-src nixpkgs-od
+        new=$(jq -r '.nodes["open-design-src"].locked.rev' flake.lock)
+        echo "old=$old" >> "$GITHUB_OUTPUT"
+        echo "new=$new" >> "$GITHUB_OUTPUT"
+        if git diff --quiet flake.lock; then
+          echo "Already up to date."
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    # fetchPnpmDeps is a fixed-output derivation: build it with a fake hash and take the real one
+    # from the mismatch error. Only when the lockfile actually changed does the hash change.
+    - name: Recompute the pnpm deps hash
+      if: steps.bump.outputs.changed == 'true'
+      run: |
+        echo "$FAKE_HASH" > "$HASH_FILE"
+        git add -A
+        if nix build .#open-design.pnpmDeps --no-link 2> build.log; then
+          echo "::error::pnpm deps built with the fake hash?"; exit 1
+        fi
+        hash=$(grep -oP 'got:\s+\Ksha256-\S+' build.log | tail -1)
+        if [ -z "$hash" ]; then
+          tail -50 build.log; echo "::error::could not determine the pnpm deps hash"; exit 1
+        fi
+        echo "$hash" > "$HASH_FILE"
+        echo "pnpm deps hash: $hash"
+
+    # Fails here, before any PR, on an upstream change that breaks the package.
+    - name: Build the package
+      if: steps.bump.outputs.changed == 'true'
+      run: |
+        git add -A
+        nix build .#open-design -L 2>&1 | grep -vE '^open-design> (Progress:|.*interpreter directive changed)' | tail -200
+        test -x result/bin/open-design
+        echo "VERSION=$(jq -r .version result/lib/open-design/package.json)" >> "$GITHUB_ENV"
+
+    - name: Open or update the PR
+      if: steps.bump.outputs.changed == 'true'
+      env:
+        OLD: ${{ steps.bump.outputs.old }}
+        NEW: ${{ steps.bump.outputs.new }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git checkout -B "$BRANCH"
+        git add flake.lock "$HASH_FILE"
+        git commit -m "Update Open Design to ${NEW::7} (v$VERSION)"
+        git push --force origin "$BRANCH"
+
+        compare="https://github.com/nexu-io/open-design/compare/$OLD...$NEW"
+        {
+          echo "Bumps \`open-design-src\` (nexu-io/open-design) **${OLD::7} → ${NEW::7}**, v$VERSION, and \`nixpkgs-od\`."
+          echo
+          echo "Upstream changes: $compare"
+          echo
+          echo "The package built on this run. Merging deploys it to https://design.nasirk.ca."
+        } > body.md
+
+        if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
+          gh pr edit "$BRANCH" --title "Update Open Design to ${NEW::7} (v$VERSION)" --body-file body.md
+        else
+          gh pr create --base master --head "$BRANCH" \
+            --title "Update Open Design to ${NEW::7} (v$VERSION)" --body-file body.md
+        fi
