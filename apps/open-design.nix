@@ -19,6 +19,12 @@ in
     inherit port;
     publicOrigin = "https://${domain}";
     environmentFile = "/var/lib/secrets/open-design.env";
+    # Local coding agents reach the stdio MCP server over ssh:
+    #   ssh -i ~/.ssh/od-mcp od-mcp@mc.nasirk.ca
+    # The key can only run `open-design mcp`; nothing else.
+    mcp.authorizedKeys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPklMJLrDfjoJAzcMRxnpccbRAPT9cID+w0Qyjx28PWt nasir@laptop od-mcp"
+    ];
   };
 
   # Re-read the token when the workflow rewrites it.

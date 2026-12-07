@@ -829,11 +829,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796667834,
-        "narHash": "sha256-eK8XIhC2ya4TZZYRT91irwoPQjFFkzHCAhylVnIK9JE=",
+        "lastModified": 1796671407,
+        "narHash": "sha256-OG7iC3ESPziXFPcSU8NJdD+SY/JJ9VYqRR23FfjTcZM=",
         "owner": "stdcout1",
         "repo": "open-design",
-        "rev": "0c5b17636dba285511600d583f06634a70172221",
+        "rev": "f1daba679c7526ca5ba561d28f7fe245b6fba0ea",
         "type": "github"
       },
       "original": {
