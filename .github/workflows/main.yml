@@ -33,6 +33,28 @@ jobs:
         chmod 600 ~/.ssh/server
         ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
 
+    - name: Install Open Design secrets
+      env:
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        OPEN_DESIGN_HTPASSWD: ${{ secrets.OPEN_DESIGN_HTPASSWD }}
+      run: |
+        set -euo pipefail
+        if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] || [ -z "$OPEN_DESIGN_HTPASSWD" ]; then
+          echo "::error::CLAUDE_CODE_OAUTH_TOKEN and OPEN_DESIGN_HTPASSWD repo secrets are required"
+          exit 1
+        fi
+        # Written only when changed so the open-design path unit restarts the daemon only then.
+        # nginx (basic auth) and the daemon (token) both read these; neither goes into the Nix store.
+        printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$CLAUDE_CODE_OAUTH_TOKEN" \
+          | ssh -i ~/.ssh/server "root@$SERVER_HOST" 'install -d -m 0755 /var/lib/secrets &&
+              f=/var/lib/secrets/open-design.env; t=$(mktemp); cat >"$t"; chmod 0400 "$t";
+              if cmp -s "$t" "$f"; then rm "$t"; else mv "$t" "$f"; fi'
+        printf '%s\n' "$OPEN_DESIGN_HTPASSWD" \
+          | ssh -i ~/.ssh/server "root@$SERVER_HOST" 'install -d -m 0755 /var/lib/secrets &&
+              f=/var/lib/secrets/open-design.htpasswd; t=$(mktemp); cat >"$t"; chmod 0440 "$t";
+              (getent group nginx >/dev/null && chgrp nginx "$t") || true;
+              if cmp -s "$t" "$f"; then rm "$t"; else mv "$t" "$f"; fi'
+
     - name: Pre-build to ensure everything is cached
       run: |
         nix build .#nixosConfigurations.generic-nixos-facter.config.system.build.toplevel

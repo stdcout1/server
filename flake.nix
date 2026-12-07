@@ -7,6 +7,8 @@
   inputs.easyshort.url = "github:stdcout1/easyshort";
   inputs.qmovie.url = "github:stdcout1/qmovie";
   inputs.tarkeeb.url = "github:stdcout1/tarkeebtool";
+  # Not following our nixpkgs: it builds against its own (newer) pin, Node 24 + current claude-code.
+  inputs.open-design.url = "github:stdcout1/open-design";
   inputs.nix-minecraft.url = "github:Infinidoge/nix-minecraft";
 
 

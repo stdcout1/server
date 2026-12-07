@@ -1,0 +1,53 @@
+{ config, pkgs, inputs, ... }:
+
+# Open Design (github:stdcout1/open-design, nix/ there): the daemon serves the web UI and /api on
+# localhost; nginx terminates TLS and puts HTTP basic auth in front of everything, because the
+# daemon runs Claude Code agents that execute commands on this box.
+#
+# Secrets are not in this repo. The deploy workflow writes them over ssh before deploy-rs:
+#   /var/lib/secrets/open-design.env       CLAUDE_CODE_OAUTH_TOKEN=... (repo secret, `claude setup-token`)
+#   /var/lib/secrets/open-design.htpasswd  user:hash                  (repo secret OPEN_DESIGN_HTPASSWD)
+let
+  domain = "design.nasirk.ca";
+  port = 7456; # localhost only; not in the firewall
+in
+{
+  imports = [ inputs.open-design.nixosModules.default ];
+
+  services.open-design = {
+    enable = true;
+    inherit port;
+    publicOrigin = "https://${domain}";
+    environmentFile = "/var/lib/secrets/open-design.env";
+  };
+
+  # Re-read the token when the workflow rewrites it.
+  systemd.paths.open-design-secrets = {
+    wantedBy = [ "multi-user.target" ];
+    pathConfig.PathChanged = "/var/lib/secrets/open-design.env";
+  };
+  systemd.services.open-design-secrets = {
+    serviceConfig.Type = "oneshot";
+    script = "${pkgs.systemd}/bin/systemctl try-restart open-design.service";
+  };
+
+  services.nginx.virtualHosts.${domain} = {
+    enableACME = true;
+    forceSSL = true;
+    basicAuthFile = "/var/lib/secrets/open-design.htpasswd";
+
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:${toString port}";
+      proxyWebsockets = true;
+      recommendedProxySettings = true;
+      extraConfig = ''
+        # Chat runs stream over SSE; don't buffer them and don't cut long turns off.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+        client_max_body_size 128m;
+      '';
+    };
+  };
+}
