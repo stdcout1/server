@@ -12,6 +12,7 @@
     ./apps/qmovie.nix
     ./apps/tarkeeb.nix
     ./apps/open-design.nix
+    ./apps/wedding.nix
     # Minecraft is off; uncomment to bring it back (its world data is still on disk).
     # ./apps/minecraft.nix
   ];

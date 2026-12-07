@@ -7,6 +7,7 @@
   inputs.easyshort.url = "github:stdcout1/easyshort";
   inputs.qmovie.url = "github:stdcout1/qmovie";
   inputs.tarkeeb.url = "github:stdcout1/tarkeebtool";
+  inputs.wedding.url = "github:stdcout1/wedding";
   # Open Design, straight from upstream. Packaged in pkgs/open-design; bumped weekly by
   # .github/workflows/open-design-update.yml, which opens a PR. It builds with its own newer
   # nixpkgs (Node 24, pnpm 10, current claude-code) so the rest of the system is untouched.

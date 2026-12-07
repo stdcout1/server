@@ -25,6 +25,8 @@ jobs:
     - uses: cachix/install-nix-action@v25
       with:
         nix_path: nixpkgs=channel:nixos-unstable
+        # Read access to private flake inputs (github:stdcout1/wedding). Public ones need none.
+        github_access_token: ${{ secrets.WEDDING_READ_TOKEN }}
     - uses: cachix/cachix-action@v14
       with:
         name: nasirserver
