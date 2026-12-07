@@ -45,11 +45,14 @@ jobs:
         fi
         # Written only when changed so the open-design path unit restarts the daemon only then.
         # nginx (basic auth) and the daemon (token) both read these; neither goes into the Nix store.
-        printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$CLAUDE_CODE_OAUTH_TOKEN" \
+        # Pasted secrets often carry stray spaces/line wraps; a token never contains whitespace.
+        token=$(printf '%s' "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')
+        case "$token" in sk-ant-*) ;; *) echo "::error::CLAUDE_CODE_OAUTH_TOKEN does not look like a Claude token"; exit 1;; esac
+        printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$token" \
           | ssh -i ~/.ssh/server "root@$SERVER_HOST" 'install -d -m 0755 /var/lib/secrets &&
               f=/var/lib/secrets/open-design.env; t=$(mktemp); cat >"$t"; chmod 0400 "$t";
               if cmp -s "$t" "$f"; then rm "$t"; else mv "$t" "$f"; fi'
-        printf '%s\n' "$OPEN_DESIGN_HTPASSWD" \
+        printf '%s\n' "$(printf '%s' "$OPEN_DESIGN_HTPASSWD" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')" \
           | ssh -i ~/.ssh/server "root@$SERVER_HOST" 'install -d -m 0755 /var/lib/secrets &&
               f=/var/lib/secrets/open-design.htpasswd; t=$(mktemp); cat >"$t"; chmod 0440 "$t";
               (getent group nginx >/dev/null && chgrp nginx "$t") || true;
