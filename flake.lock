@@ -939,11 +939,11 @@
     },
     "nixpkgs-od": {
       "locked": {
-        "lastModified": 1796307004,
-        "narHash": "sha256-sIqF3AGEo0BfrfsKxVQ5jdtEAwMInffjfJ5QCdL83lw=",
+        "lastModified": 1797024251,
+        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9166c1c574e359658c018c4a8a852ded7e553a18",
+        "rev": "5845f98838c97f955775009bea141c8e442b692c",
         "type": "github"
       },
       "original": {
@@ -1156,11 +1156,11 @@
     "open-design-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796311998,
-        "narHash": "sha256-TIke/0aB4mz56VOGHbBAUO+QvCCiMWSETAUkNoG+dWc=",
+        "lastModified": 1797147766,
+        "narHash": "sha256-X/0ie/PWMGQ0zkuhpLW6OkcWvBBeL7oCIxrb8888obs=",
         "owner": "nexu-io",
         "repo": "open-design",
-        "rev": "de4359c6ee6b4f36f9585b7d6c146e26ccb7f2bf",
+        "rev": "b7b1fc18b5e15c70f8fc50b183a04c4325bcea8b",
         "type": "github"
       },
       "original": {
