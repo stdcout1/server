@@ -1483,11 +1483,11 @@
         "systems": "systems_8"
       },
       "locked": {
-        "lastModified": 1796679654,
-        "narHash": "sha256-bwnhP+ZjqiDERzs4MM202OtqGvW/5gTBi9T9mWRYj2s=",
+        "lastModified": 1797534365,
+        "narHash": "sha256-5QS7o+pfdLDGjSAneE2NWU9N8HACwDEDkvAyJVsy+sI=",
         "owner": "stdcout1",
         "repo": "wedding",
-        "rev": "6867fbcca75d0bb5341c078e64b83616cbcd2cab",
+        "rev": "6c222c028b332abb55a6461efe0bc5a6aa30c47b",
         "type": "github"
       },
       "original": {
