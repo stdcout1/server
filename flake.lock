@@ -1262,11 +1262,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1797692432,
-        "narHash": "sha256-ZqWfXtu99cwBzg18fsLlZmmcdXhkCGExYcgdNjUKlFY=",
+        "lastModified": 1797697001,
+        "narHash": "sha256-RLHM4DduvoBMp0/qNxw/B5MTc2v7KTXTJk8ZWeW9xIg=",
         "owner": "stdcout1",
         "repo": "tarkeebtool",
-        "rev": "b462f24d72bb5407f92e148f1b146be4003485df",
+        "rev": "510a4e256468be81e195cac5ca34fdf546921db2",
         "type": "github"
       },
       "original": {
