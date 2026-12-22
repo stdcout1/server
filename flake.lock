@@ -1110,11 +1110,11 @@
         "sculta": "sculta"
       },
       "locked": {
-        "lastModified": 1797895170,
-        "narHash": "sha256-X34EYAs1L6Q+0LSIJQKWgDUEe5kCTqgAZ0NBa06hpq8=",
+        "lastModified": 1797981310,
+        "narHash": "sha256-wziWSq6VgQVs1aDzu8vGJlLj49j/YIok1vHBufB54FU=",
         "owner": "stdcout1",
         "repo": "orbeat",
-        "rev": "3de982a7a4a81a7e0b805d317bb553ac83471496",
+        "rev": "b52006e180a9f10a5addc656c288f2baa82e4d82",
         "type": "github"
       },
       "original": {
