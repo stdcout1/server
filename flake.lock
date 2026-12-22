@@ -1332,11 +1332,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1797970811,
-        "narHash": "sha256-ntZJeJ7kiMjNcw5n2bTV4r+YiR8EQ9sLBfd1pBzcB/I=",
+        "lastModified": 1797977024,
+        "narHash": "sha256-0+OyhgGFr62z7Kf73JbHUjxN0VR7Yqbm9ZrCS7sznNI=",
         "owner": "stdcout1",
         "repo": "tarkeebtool",
-        "rev": "5c6f0792592fc3e365bc0e8aaca6bd74dcb85e03",
+        "rev": "c15955c0d7f3df6138ced3f4ffa8ed401b050478",
         "type": "github"
       },
       "original": {
