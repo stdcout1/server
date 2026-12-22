@@ -32,6 +32,11 @@
       system = "x86_64-linux";
     in
     {
+      checks.${system}.orbeat = import ./tests/orbeat.nix {
+        inherit inputs;
+        pkgs = nixpkgs.legacyPackages.${system};
+      };
+
       packages.${system} =
         let
           pkgsOd = import inputs.nixpkgs-od {
